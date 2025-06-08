@@ -85,6 +85,7 @@ impl IntoSubsystem<anyhow::Error> for NATSSystem {
         let retry_delay = std::time::Duration::from_millis(500);
         let connect_timeout = std::time::Duration::from_secs(5);
 
+        let mut connected = false;
         for attempt in 1..=max_retries {
             tracing::info!(
                 "Waiting for NATS server to come online (attempt {}/{})",
@@ -102,6 +103,7 @@ impl IntoSubsystem<anyhow::Error> for NATSSystem {
                         let info = client.server_info();
                         tracing::info!("NATS server {} is online", info.server_name);
                         let _ = self.started_sender.send(());
+                        connected = true;
                         break;
                     }
                     // Connection error
@@ -119,6 +121,13 @@ impl IntoSubsystem<anyhow::Error> for NATSSystem {
                     continue;
                 }
             }
+        }
+
+        if !connected {
+            child.kill().await.expect("Failed to kill nats-server");
+            return Err(anyhow::anyhow!(
+                "Failed to connect to NATS server after maximum retries"
+            ));
         }
 
         // Wait for shutdown signal
