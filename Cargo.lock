@@ -2814,7 +2814,7 @@ checksum = "2d0c46b5d76b3e11197bd31e036cd8b1cb46c4d822cacc48836638080c6d2b76"
 
 [[package]]
 name = "fuel-streams-ng"
-version = "0.0.0"
+version = "0.1.0"
 dependencies = [
  "anyhow",
  "async-nats",

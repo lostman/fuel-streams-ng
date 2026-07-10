@@ -3,6 +3,10 @@
 
 # External directory
 /external/
+/chain-configuration/
+
+# Local Fuel node data
+/.fuel-*/
 
 # Debug symbols
 **/*.rs.bk

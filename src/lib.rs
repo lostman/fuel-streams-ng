@@ -1,9 +1,20 @@
+//! Typed stream subjects for Fuel Network data.
+//!
+//! The crate models subscription intent as Rust algebraic data types and
+//! serializes those values into NATS subjects. Callers can construct typed
+//! values such as [`Streams::Transactions`] or [`Streams::Receipts`] instead of
+//! assembling subject strings by hand.
+//!
+//! Optional fields become NATS `*` wildcards, and open stream families use `>`.
+
 use fuel_core_types::{fuel_tx, fuel_types};
 use fuel_types::BlockHeight;
 use std::ops::Deref;
 
+/// Name of the JetStream stream used by the prototype publisher.
 pub const STREAM_NAME: &str = "fuel";
 
+/// Top-level subject families included in the JetStream stream.
 pub const STREAM_TOPICS: [&str; 8] = [
     "blocks.>",
     "transactions.>",
@@ -15,6 +26,10 @@ pub const STREAM_TOPICS: [&str; 8] = [
     "by_id.>",
 ];
 
+/// Typed representation of Fuel stream subscriptions.
+///
+/// Each variant corresponds to a subject family. Formatting a value produces
+/// the NATS subject used for publishing or subscribing.
 pub enum Streams {
     Blocks {
         producer: Option<String>,
@@ -54,6 +69,7 @@ pub enum Streams {
     ById(ByIdCategory),
 }
 
+/// Transaction execution status as represented in stream subjects.
 pub enum TransactionStatus {
     Success,
     Failed,
@@ -75,6 +91,7 @@ impl From<txpool::TransactionStatus> for TransactionStatus {
     }
 }
 
+/// Fuel transaction variants supported by the stream subject model.
 pub enum TransactionKind {
     Mint,
     Script,
@@ -97,6 +114,7 @@ impl From<fuel_tx::Transaction> for TransactionKind {
     }
 }
 
+/// Fuel input variants supported by the stream subject model.
 pub enum InputKind {
     Coin {
         owner: Option<fuel_tx::Address>,
@@ -111,6 +129,7 @@ pub enum InputKind {
     },
 }
 
+/// Fuel output variants supported by the stream subject model.
 pub enum OutputKind {
     Coin {
         to: Option<fuel_tx::Address>,
@@ -132,6 +151,7 @@ pub enum OutputKind {
     },
 }
 
+/// Fuel receipt variants supported by the stream subject model.
 pub enum ReceiptKind {
     Call {
         from: Option<fuel_tx::ContractId>,
@@ -181,11 +201,13 @@ pub enum ReceiptKind {
     },
 }
 
+/// UTXO categories supported by the stream subject model.
 pub enum UTXOKind {
     Coin { hash: Option<String> },
     Message { hash: Option<String> },
 }
 
+/// ID-indexed stream categories.
 pub enum ByIdCategory {
     Transactions(Option<Identifier>),
     Inputs(Option<Identifier>),
@@ -193,6 +215,7 @@ pub enum ByIdCategory {
     Receipts(Option<Identifier>),
 }
 
+/// Identifier kinds used by `by_id` subjects.
 pub enum Identifier {
     ContractId(Option<fuel_tx::ContractId>),
     AssetId(Option<fuel_types::AssetId>),
@@ -559,6 +582,7 @@ impl fmt::Display for Identifier {
     }
 }
 
+/// Convenience helpers used by the prototype publisher.
 pub trait FuelServiceExt {
     fn receipts(&self, tx_id: &fuel_tx::Bytes32) -> anyhow::Result<Vec<fuel_tx::Receipt>>;
 }
