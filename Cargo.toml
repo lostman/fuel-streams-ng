@@ -1,0 +1,37 @@
+[package]
+name = "fuel-streams-ng"
+version = "0.1.0"
+edition = "2021"
+authors = ["Maciej Wos"]
+description = "Prototype ADT-based stream subject API and NATS publisher for Fuel Network data"
+repository = "https://github.com/lostman/fuel-streams-ng"
+readme = "README.md"
+publish = false
+
+[dependencies]
+anyhow = "1.0.91"
+async-nats = "0.37.0"
+async-trait = "0.1.83"
+bytes = "1.8.0"
+clap = "4.5.20"
+fuel-core-bin = { version = "0.40", features = ["p2p", "relayer", "rocksdb"] }
+fuel-core = { version = "0.40", features = ["p2p", "relayer", "rocksdb"] }
+fuel-core-client = { version = "0.40" }
+fuel-core-importer = { version = "0.40" }
+fuel-core-storage = { version = "0.40" }
+fuel-core-types = { version = "0.40", features = ["serde"] }
+fuel-core-services = "0.40"
+fuel-tx = "0.58.2"
+fuel-types = "0.58.2"
+tokio = { version = "1.41.0", features = ["full"] }
+tokio-graceful-shutdown = "0.15.1"
+tracing = "0.1.40"
+serde_json = "1.0.132"
+
+[[bin]]
+name = "fuel-streams-ng"
+path = "src/main.rs"
+
+[lib]
+name = "fuel_streams_ng"
+path = "src/lib.rs"

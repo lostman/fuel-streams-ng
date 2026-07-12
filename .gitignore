@@ -1,0 +1,37 @@
+# Rust build directories (recursive)
+**/target/
+
+# External directory
+/external/
+/chain-configuration/
+
+# Local Fuel node data
+/.fuel-*/
+
+# Debug symbols
+**/*.rs.bk
+
+# IDE specific files
+.idea/
+.vscode/
+*.swp
+*.swo
+
+# Environment files
+.env
+.env.local
+
+# Cargo lock file (uncomment if developing a library)
+# Cargo.lock
+
+# Generated documentation
+/doc/
+
+# macOS specific
+.DS_Store
+
+# Windows specific
+Thumbs.db
+
+# Backup files
+*~
